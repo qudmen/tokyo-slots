@@ -1,0 +1,82 @@
+.bid-control {
+  position: absolute;
+  z-index: 5;
+  top: 53.2%;
+  left: 50%;
+  display: flex;
+  width: 24.6%;
+  height: 7.74%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5.6%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  container-type: inline-size;
+}
+
+.bet-adjust,
+.bid-input {
+  pointer-events: auto;
+}
+
+.bet-adjust {
+  position: relative;
+  width: 17%;
+  height: 87%;
+  flex: 0 0 17%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.bet-adjust__normal {
+  position: relative;
+  z-index: 1;
+}
+
+.bet-adjust__pressed-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.bet-adjust__mark {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.bet-adjust:active .bet-adjust__pressed-surface {
+  display: block;
+}
+
+.bet-adjust:active .bet-adjust__mark {
+  display: none;
+}
+
+.bid-control__error {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 50%;
+  z-index: 8;
+  max-width: 180%;
+  color: #8e1627;
+  font: 700 clamp(7px, 0.72vw, 11px)/1.15 "Poetsen One", sans-serif;
+  text-align: center;
+  text-shadow: 0 1px 0 #fff3d9;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}

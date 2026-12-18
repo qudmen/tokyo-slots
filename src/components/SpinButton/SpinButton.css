@@ -1,0 +1,26 @@
+.spin-button {
+  position: absolute;
+  z-index: 1;
+  top: 67.2%;
+  left: 50%;
+  width: 16.63%;
+  height: 16.3%;
+  padding: 0;
+  transform: translateX(-50%);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.spin-button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.spin-button:disabled {
+  cursor: default;
+}

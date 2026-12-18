@@ -1,0 +1,78 @@
+.slot-lever {
+  position: absolute;
+  top: 15.15%;
+  left: 90.18%;
+  width: 11.03%;
+  height: 48.82%;
+  pointer-events: none;
+}
+
+.slot-lever__part,
+.slot-lever__handle {
+  position: absolute;
+}
+
+.slot-lever__part {
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+
+.slot-lever__support {
+  z-index: 0;
+  top: 30.18%;
+  left: -10.58%;
+  width: 48.1%;
+  height: 81.83%;
+}
+
+.slot-lever__handle {
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.slot-lever__shaft {
+  top: 22.15%;
+  left: 52.1%;
+  width: 16.36%;
+  height: 47.56%;
+  transition: top 240ms ease, height 240ms ease;
+}
+
+.slot-lever__knob {
+  top: 4.37%;
+  left: 29.36%;
+  width: 59.2%;
+  height: 22.45%;
+  transition: top 240ms ease, left 240ms ease;
+}
+
+.slot-lever__housing {
+  z-index: 0;
+  top: 52.39%;
+  left: 33.05%;
+  width: 47.55%;
+  height: 37.39%;
+}
+
+.slot-lever--lowered .slot-lever__shaft {
+  top: 69.5%;
+  height: 55.86%;
+}
+
+.slot-lever--lowered .slot-lever__knob {
+  top: 112.94%;
+  left: 33.05%;
+}
+
+.slot-lever__hitbox {
+  position: absolute;
+  z-index: 4;
+  top: 4%;
+  right: 12%;
+  bottom: 10%;
+  left: 0;
+  display: block;
+  pointer-events: auto;
+}
