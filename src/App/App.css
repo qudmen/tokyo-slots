@@ -1,0 +1,77 @@
+.game-shell {
+  display: grid;
+  width: 100%;
+  height: 100svh;
+  place-items: center;
+  overflow: hidden;
+  background: #daf3a6;
+}
+
+.game-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #daf3a6;
+  color: #fff;
+  --game-canvas-width: min(100vw, calc(100svh * 1.5407));
+  --game-canvas-height: min(100svh, calc(100vw / 1.5407));
+}
+
+@media (orientation: portrait) {
+  .game-stage {
+    --game-canvas-width: min(calc(100svh * 1.5407), calc(100vw / 0.36));
+    --game-canvas-height: min(100svh, calc(100vw / 0.5556));
+  }
+}
+
+@media (min-width: 730px) and (max-width: 1120px) and (orientation: landscape) {
+  .game-stage {
+    --game-canvas-width: min(116.3vw, calc(100svh * 1.5407));
+    --game-canvas-height: min(100svh, 75.5vw);
+  }
+}
+
+.game-canvas {
+  position: absolute;
+  z-index: 7;
+  top: 50%;
+  left: 50%;
+  width: var(--game-canvas-width);
+  height: var(--game-canvas-height);
+  aspect-ratio: 1512 / 982;
+  overflow: hidden;
+  isolation: isolate;
+  background: transparent;
+  color: #fff;
+  transform: translate(-50%, -50%);
+}
+
+.game-canvas,
+.game-canvas * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.game-canvas img {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+.game-canvas input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.balance-anchor {
+  position: absolute;
+  z-index: 7;
+  bottom: 0;
+  left: 50%;
+  width: var(--game-canvas-width);
+  height: var(--game-canvas-height);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+

@@ -1,0 +1,14 @@
+.bet-adjust-minus {
+  height: 87%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.bet-adjust-minus .bet-adjust__normal {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}

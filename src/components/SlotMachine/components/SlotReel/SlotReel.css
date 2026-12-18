@@ -1,0 +1,108 @@
+.slot-reel {
+  position: absolute;
+  top: 26.4%;
+  width: 17.23%;
+  height: 50.17%;
+  pointer-events: none;
+}
+
+.slot-reel > img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.slot-reel__window {
+  position: absolute;
+  z-index: 2;
+  top: 24.2%;
+  left: 18.6%;
+  width: 66.3%;
+  height: 44.3%;
+  overflow: hidden;
+  background: #f7f7f7;
+  pointer-events: none;
+}
+
+.slot-reel__strip {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: flex;
+  width: 100%;
+  height: 900%;
+  flex-direction: column;
+  transform: translateY(0);
+}
+
+.slot-reel__symbol {
+  display: grid;
+  width: 100%;
+  height: calc(100% / 9);
+  flex: 0 0 calc(100% / 9);
+  place-items: center;
+}
+
+.slot-reel__symbol svg,
+.slot-reel__symbol img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.slot-reel__symbol img {
+  padding: 8%;
+}
+
+.slot-reel--spinning .slot-reel__strip {
+  animation: reel-spin var(--reel-spin-duration) cubic-bezier(0.12, 0.72, 0.22, 1)
+    forwards;
+  filter: blur(clamp(1px, 0.15vw, 2px));
+}
+
+.slot-reel__hitbox {
+  position: absolute;
+  z-index: 3;
+  inset: 2% 3.5% 2% 3.5%;
+  display: block;
+  border-radius: 8%;
+  pointer-events: auto;
+}
+
+@keyframes reel-spin {
+  0% {
+    transform: translateY(0);
+  }
+  15% {
+    transform: translateY(-22.222%);
+  }
+  30% {
+    transform: translateY(-44.444%);
+  }
+  45% {
+    transform: translateY(-66.667%);
+  }
+  60% {
+    transform: translateY(-77.778%);
+  }
+  78% {
+    transform: translateY(-83.333%);
+  }
+  94% {
+    transform: translateY(-90%);
+  }
+  100% {
+    transform: translateY(-88.889%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot-reel--spinning .slot-reel__strip {
+    animation-duration: 0.01ms;
+  }
+}
