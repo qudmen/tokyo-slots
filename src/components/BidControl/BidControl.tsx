@@ -72,10 +72,14 @@ export function BidControl({ balance, value, onValueChange }: BidControlProps) {
     stepBet(1);
   }
 
+  function handleMinusClick() {
+    stepBet(-1);
+  }
+
   return (
     <section className="bid-control" aria-label="Bet amount">
       <PlaceBidLabel />
-      <MinusButton onClick={() => stepBet(-1)} />
+      <MinusButton onClick={handleMinusClick} />
       <BidInput
         value={value}
         error={error}

@@ -50,58 +50,81 @@ export default function App() {
   const [isReelsSpinning, setIsReelsSpinning] = useState(false);
   const [balanceAnimation, setBalanceAnimation] =
     useState<BalanceAnimation | null>(null);
-  const phase = useSlotsStore((state) => state.phase);
-  const startSpin = useSlotsStore((state) => state.startSpin);
-  const finishSpin = useSlotsStore((state) => state.finishSpin);
+  const { phase, startSpin, finishSpin } = useSlotsStore();
   const isSpinning = phase === "spinning";
 
-  useEffect(() => {
+  function setupSpinRoundTimers() {
     if (!isSpinning || !round) {
       return;
     }
 
-    const resultTimer = window.setTimeout(() => {
+    const currentRound = round;
+
+    function showRoundResult() {
       setIsReelsSpinning(false);
-      const outcome = getSlotOutcome(round.symbols);
+      const outcome = getSlotOutcome(currentRound.symbols);
 
       if (outcome) {
-        const payoutCents = Math.round(round.betCents * outcome.multiplier);
+        const payoutCents = Math.round(
+          currentRound.betCents * outcome.multiplier,
+        );
         setSpinResult({ type: "win", amountCents: payoutCents });
         setBalanceAnimation({
-          fromCents: round.balanceAfterBetCents,
-          toCents: round.balanceAfterBetCents + payoutCents,
+          fromCents: currentRound.balanceAfterBetCents,
+          toCents: currentRound.balanceAfterBetCents + payoutCents,
         });
       } else {
-        setSpinResult({ type: "lose", amountCents: round.betCents });
+        setSpinResult({ type: "lose", amountCents: currentRound.betCents });
       }
       setIsSpinResultVisible(true);
-    }, ROUND_SPIN_DURATION);
+    }
 
-    const finishTimer = window.setTimeout(() => {
+    function finishCurrentRound() {
       setIsSpinResultVisible(false);
       finishSpin();
-    }, ROUND_SPIN_DURATION + RESULT_DISPLAY_DURATION);
+    }
 
-    return () => {
+    const resultTimer = window.setTimeout(showRoundResult, ROUND_SPIN_DURATION);
+    const finishTimer = window.setTimeout(
+      finishCurrentRound,
+      ROUND_SPIN_DURATION + RESULT_DISPLAY_DURATION,
+    );
+
+    function clearSpinTimers() {
       window.clearTimeout(resultTimer);
       window.clearTimeout(finishTimer);
-    };
-  }, [finishSpin, isSpinning, round]);
+    }
 
-  useEffect(() => {
+    return clearSpinTimers;
+  }
+
+  useEffect(setupSpinRoundTimers, [finishSpin, isSpinning, round]);
+
+  function setupResultExitTimer() {
     if (isSpinning || isSpinResultVisible || !spinResult) {
       return;
     }
 
-    const resultExitTimer = window.setTimeout(
-      () => setSpinResult(null),
-      RESULT_EXIT_DURATION,
-    );
+    function hideRoundResult() {
+      setSpinResult(null);
+    }
 
-    return () => window.clearTimeout(resultExitTimer);
-  }, [isSpinResultVisible, isSpinning, spinResult]);
+    const resultExitTimer = window.setTimeout(hideRoundResult, RESULT_EXIT_DURATION);
 
-  useEffect(() => {
+    function clearResultExitTimer() {
+      window.clearTimeout(resultExitTimer);
+    }
+
+    return clearResultExitTimer;
+  }
+
+  useEffect(setupResultExitTimer, [
+    isSpinResultVisible,
+    isSpinning,
+    spinResult,
+  ]);
+
+  function setupBalanceAnimation() {
     if (!balanceAnimation) {
       return;
     }
@@ -131,8 +154,14 @@ export default function App() {
 
     animationFrame = window.requestAnimationFrame(animateBalance);
 
-    return () => window.cancelAnimationFrame(animationFrame);
-  }, [balanceAnimation]);
+    function cancelBalanceAnimation() {
+      window.cancelAnimationFrame(animationFrame);
+    }
+
+    return cancelBalanceAnimation;
+  }
+
+  useEffect(setupBalanceAnimation, [balanceAnimation]);
 
   function handleSpin() {
     if (phase !== "idle" || balanceAnimation) {
@@ -152,7 +181,7 @@ export default function App() {
       return;
     }
 
-    const symbols = Array.from({ length: 4 }, () => drawWeightedSymbol().id);
+    const symbols = Array.from({ length: 4 }, drawSymbolId);
     const balanceAfterBetCents = balanceCents - betCents;
     setIsSpinResultVisible(false);
     setIsReelsSpinning(true);
@@ -205,6 +234,10 @@ export default function App() {
       </section>
     </main>
   );
+}
+
+function drawSymbolId() {
+  return drawWeightedSymbol().id;
 }
 
 function formatBalance(amountCents: number) {

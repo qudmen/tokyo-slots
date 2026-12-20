@@ -15,12 +15,14 @@ const decorations = [
   { id: "crystal", left: 96, top: 39, width: 4.5, height: 7.2, rotation: 10 },
 ] as const;
 
+function renderDecoration(decoration: (typeof decorations)[number]) {
+  return <FigmaDecoration key={decoration.id} {...decoration} />;
+}
+
 function FloatingDecor() {
   return (
     <div className="floating-decor">
-      {decorations.map((decoration) => (
-        <FigmaDecoration key={decoration.id} {...decoration} />
-      ))}
+      {decorations.map(renderDecoration)}
     </div>
   );
 }

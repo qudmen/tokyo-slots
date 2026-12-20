@@ -10,17 +10,21 @@ type RollingSlotsProps = {
 };
 
 export function RollingSlots({ isSpinning, symbols }: RollingSlotsProps) {
+  function renderReel(left: string, index: number) {
+    return (
+      <SlotReel
+        key={index}
+        index={index + 1}
+        left={left}
+        isSpinning={isSpinning}
+        symbolId={symbols[index]}
+      />
+    );
+  }
+
   return (
     <div className="rolling-slots" aria-label="Slot reels">
-      {reelPositions.map((left, index) => (
-        <SlotReel
-          key={index}
-          index={index + 1}
-          left={left}
-          isSpinning={isSpinning}
-          symbolId={symbols[index]}
-        />
-      ))}
+      {reelPositions.map(renderReel)}
     </div>
   );
 }

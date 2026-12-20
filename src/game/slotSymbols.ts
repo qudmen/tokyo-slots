@@ -52,7 +52,12 @@ export const slotSymbols = [
 export type SlotSymbolId = (typeof slotSymbols)[number]["id"];
 
 export function drawWeightedSymbol(random: () => number = Math.random) {
-  const totalWeight = slotSymbols.reduce((total, symbol) => total + symbol.weight, 0);
+  let totalWeight = 0;
+
+  for (const symbol of slotSymbols) {
+    totalWeight += symbol.weight;
+  }
+
   const roll = random() * totalWeight;
   let cumulativeWeight = 0;
 
@@ -69,7 +74,13 @@ export function drawWeightedSymbol(random: () => number = Math.random) {
 
 export function getSlotOutcome(symbolIds: SlotSymbolId[]) {
   for (const symbol of slotSymbols) {
-    const count = symbolIds.filter((id) => id === symbol.id).length;
+    let count = 0;
+
+    for (const id of symbolIds) {
+      if (id === symbol.id) {
+        count += 1;
+      }
+    }
 
     if (count === 4) {
       return {

@@ -7,10 +7,8 @@ type BidInputProps = {
   onChange: (value: string) => void;
 };
 
- 
-
 export function BidInput({ value, error, onChange }: BidInputProps) {
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const rawValue = event.currentTarget.value.replace(/,/g, ".");
     const cursorPosition = event.currentTarget.selectionStart ?? rawValue.length;
     let filteredValue = "";
@@ -37,11 +35,13 @@ export function BidInput({ value, error, onChange }: BidInputProps) {
     onChange(filteredValue);
 
     if (filteredValue !== rawValue) {
-      requestAnimationFrame(() => {
+      function restoreCursorPosition() {
         input.setSelectionRange(filteredCursorPosition, filteredCursorPosition);
-      });
+      }
+
+      requestAnimationFrame(restoreCursorPosition);
     }
-  };
+  }
 
   return (
     <label id="bid-input" className="bid-input" aria-label="Bet amount">
