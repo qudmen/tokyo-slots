@@ -1,0 +1,19 @@
+.place-bid-label {
+  position: absolute;
+  top: -47%;
+  left: 50%;
+  display: grid;
+  width: 32.89%;
+  height: 27.37%;
+  place-items: center;
+  color: #54c3ee;
+  font: 4.8cqw/1 "Poetsen One", sans-serif;
+  text-align: center;
+  white-space: nowrap;
+  -webkit-text-stroke: 1cqw #341d1a;
+  paint-order: stroke fill;
+  text-shadow: 0 0.3cqw 0.1cqw rgb(52 29 26 / 65%);
+  transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
+}

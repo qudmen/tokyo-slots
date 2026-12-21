@@ -1,0 +1,36 @@
+﻿.game-brand {
+  position: absolute;
+  z-index: 4;
+  top: 7.54%;
+  left: 50%;
+  width: 22.89%;
+  aspect-ratio: 345 / 69;
+  transform: translateX(-50%);
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.game-brand__sign {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.game-brand__title {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  color: #a5dff7;
+  font: 12cqw/0.95 "Poetsen One", sans-serif;
+  white-space: nowrap;
+  -webkit-text-stroke: 2.2cqw #341d1a;
+  paint-order: stroke fill;
+  text-shadow: 0 0.75cqw 0 #a15e0c, 0 1cqw 0.35cqw rgb(52 29 26 / 45%);
+  transform: translate(-50%, -50%);
+
+}

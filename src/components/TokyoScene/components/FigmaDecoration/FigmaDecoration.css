@@ -1,0 +1,45 @@
+﻿.figma-decoration {
+  position: absolute;
+  display: block;
+  object-fit: fill;
+  transform-origin: center;
+  pointer-events: none;
+  user-select: none;
+  animation: decoration-float 4.8s ease-in-out infinite;
+}
+
+.figma-decoration:nth-child(3n + 1) {
+  --float-offset: -5px;
+  animation-duration: 4.6s;
+}
+
+.figma-decoration:nth-child(3n + 2) {
+  --float-offset: -7px;
+  animation-delay: -1.8s;
+  animation-duration: 5.3s;
+}
+
+.figma-decoration:nth-child(3n) {
+  --float-offset: -4px;
+  animation-delay: -2.5s;
+  animation-duration: 3.9s;
+}
+
+@keyframes decoration-float {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  50% {
+    translate: 0 var(--float-offset, -5px);
+    rotate: 1deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .figma-decoration {
+    animation: none;
+  }
+}
