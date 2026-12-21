@@ -58,7 +58,7 @@ export function SlotReel({
       ];
   const reelStyle = {
     left,
-    "--reel-spin-duration": `${2.4 + (index - 1) * 0.45}s`,
+    "--reel-spin-duration": `${2 + (index - 1) * 0.35}s`,
   } as CSSProperties;
 
   function renderReelSymbol(

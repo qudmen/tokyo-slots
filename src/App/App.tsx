@@ -13,7 +13,7 @@ import {
 } from "../components/WinCelebration/WinCelebration";
 import { useSlotsStore } from "../Store/slotsStore";
 
-const ROUND_SPIN_DURATION = 4000;
+const ROUND_SPIN_DURATION = 3200;
 const RESULT_DISPLAY_DURATION = 1800;
 const RESULT_EXIT_DURATION = 500;
 const BALANCE_ANIMATION_DURATION = 1400;

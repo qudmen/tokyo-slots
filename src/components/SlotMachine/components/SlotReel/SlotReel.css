@@ -62,7 +62,6 @@
 .slot-reel--spinning .slot-reel__strip {
   animation: reel-spin var(--reel-spin-duration) cubic-bezier(0.12, 0.72, 0.22, 1)
     forwards;
-  filter: blur(clamp(1px, 0.15vw, 2px));
 }
 
 .slot-reel__hitbox {
@@ -106,9 +105,6 @@
     animation-duration: 0.01ms;
   }
 
-  .slot-reel--spinning .slot-reel__strip {
-    filter: none;
-  }
 }
 
 @media (max-width: 480px) {
