@@ -4,47 +4,28 @@ import { MinusButton } from "./components/MinusButton/MinusButton";
 import { BidInput } from "./components/BidInput/BidInput";
 import { PlaceBidLabel } from "./components/PlaceBidLabel/PlaceBidLabel";
 import { PlusButton } from "./components/PlusButton/PlusButton";
+import {
+  getBetError,
+  getMaxBetCents,
+  MIN_BET_CENTS,
+} from "../../game/bet";
+import { useSlotsStore } from "../../Store/slotsStore";
 
-type BidControlProps = {
-  balance: number;
-  value: string;
-  onValueChange: (value: string) => void;
-};
-
-function getBetError(value: string, maxBet: number) {
-  const normalizedValue = value.trim();
-
-  if (!normalizedValue) {
-    return "Enter a bet amount";
-  }
-
-  if (!/^\d+(?:\.\d{0,2})?$/.test(normalizedValue)) {
-    return "Enter a number with up to two decimal places";
-  }
-
-  const amount = Number(normalizedValue);
-
-  if (!Number.isFinite(amount) || amount < 1 || amount > maxBet) {
-    return `Bet must be between 1 and ${maxBet}`;
-  }
-
-  return "";
-}
-
-export function BidControl({ balance, value, onValueChange }: BidControlProps) {
+export function BidControl() {
   const [touched, setTouched] = useState(false);
-  const maxBet = Math.min(1000, balance);
-  const error = touched ? getBetError(value, maxBet) : "";
+  const balanceCents = useSlotsStore((state) => state.balanceCents);
+  const value = useSlotsStore((state) => state.bet);
+  const setBet = useSlotsStore((state) => state.setBet);
+  const maxCents = getMaxBetCents(balanceCents);
+  const error = touched ? getBetError(value, balanceCents) : "";
 
   function handleValueChange(nextValue: string) {
     setTouched(true);
-    onValueChange(nextValue);
+    setBet(nextValue);
   }
 
   function stepBet(step: -1 | 1) {
-    const maxCents = Math.floor(maxBet * 100);
-
-    if (maxCents < 100) {
+    if (maxCents < MIN_BET_CENTS) {
       setTouched(true);
       return;
     }
@@ -55,18 +36,17 @@ export function BidControl({ balance, value, onValueChange }: BidControlProps) {
       ? Math.round(Number(normalizedValue) * 100)
       : 0;
     const boundedCurrentCents = canParseValue
-      ? Math.max(100, Math.min(maxCents, currentCents))
+      ? Math.max(MIN_BET_CENTS, Math.min(maxCents, currentCents))
       : 0;
     const nextCents = Math.max(
-      100,
+      MIN_BET_CENTS,
       Math.min(maxCents, boundedCurrentCents + (canParseValue ? step * 100 : 0)),
     );
     const nextValue = (nextCents / 100).toFixed(2).replace(/\.?0+$/, "");
 
     setTouched(true);
-    onValueChange(nextValue);
+    setBet(nextValue);
   }
-
 
   function handlePlusClick() {
     stepBet(1);

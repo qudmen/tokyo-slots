@@ -76,3 +76,10 @@
   display: block;
   pointer-events: auto;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .slot-lever__shaft,
+  .slot-lever__knob {
+    transition: none;
+  }
+}

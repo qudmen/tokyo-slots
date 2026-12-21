@@ -58,4 +58,9 @@
   }
 }
 
+@media (max-width: 480px) {
+  .floating-decor > .figma-decoration:nth-child(even) {
+    display: none;
+  }
+}
 

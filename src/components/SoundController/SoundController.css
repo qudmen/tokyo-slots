@@ -1,0 +1,39 @@
+.sound-controller {
+  position: absolute;
+  z-index: 20;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+}
+
+.sound-controller__toggle {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  place-items: center;
+  border: 2px solid rgb(255 255 255 / 85%);
+  border-radius: 50%;
+  background: rgb(52 29 26 / 72%);
+  color: #fff;
+  cursor: pointer;
+  filter: drop-shadow(0 2px 2px rgb(52 29 26 / 35%));
+}
+
+.sound-controller__toggle:hover {
+  background: rgb(52 29 26 / 90%);
+}
+
+.sound-controller__toggle:focus-visible {
+  outline: 3px solid #a5dff7;
+  outline-offset: 3px;
+}
+
+.sound-controller__toggle svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}

@@ -105,4 +105,15 @@
   .slot-reel--spinning .slot-reel__strip {
     animation-duration: 0.01ms;
   }
+
+  .slot-reel--spinning .slot-reel__strip {
+    filter: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .slot-reel__window {
+    left: 14%;
+    width: 75%;
+  }
 }

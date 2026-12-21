@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import { BalanceDisplay } from "../components/BalanceDisplay/BalanceDisplay";
 import { BidControl } from "../components/BidControl/BidControl";
 import { GameBrand } from "../components/GameBrand/GameBrand";
 import { SlotMachine } from "../components/SlotMachine/SlotMachine";
+import { SoundController } from "../components/SoundController/SoundController";
 import { SpinButton } from "../components/SpinButton/SpinButton";
 import { TokyoScene } from "../components/TokyoScene/TokyoScene";
 import {
@@ -11,233 +12,151 @@ import {
   WinPopup,
 } from "../components/WinCelebration/WinCelebration";
 import { useSlotsStore } from "../Store/slotsStore";
-import {
-  drawWeightedSymbol,
-  getSlotOutcome,
-  type SlotSymbolId,
-} from "../game/slotSymbols";
 
 const ROUND_SPIN_DURATION = 4000;
 const RESULT_DISPLAY_DURATION = 1800;
 const RESULT_EXIT_DURATION = 500;
 const BALANCE_ANIMATION_DURATION = 1400;
-const INITIAL_BALANCE_CENTS = 10_000_000;
-const MAX_BET_CENTS = 100_000;
-const initialSymbols: SlotSymbolId[] = ["seven", "cherry", "lemon", "orange"];
-
-type SpinRound = {
-  betCents: number;
-  balanceAfterBetCents: number;
-  symbols: SlotSymbolId[];
-};
-
-type BalanceAnimation = {
-  fromCents: number;
-  toCents: number;
-};
-
-type SpinResult = {
-  type: "win" | "lose";
-  amountCents: number;
-};
 
 export default function App() {
-  const [balanceCents, setBalanceCents] = useState(INITIAL_BALANCE_CENTS);
-  const [bet, setBet] = useState("100");
-  const [round, setRound] = useState<SpinRound | null>(null);
-  const [spinResult, setSpinResult] = useState<SpinResult | null>(null);
-  const [isSpinResultVisible, setIsSpinResultVisible] = useState(false);
-  const [isReelsSpinning, setIsReelsSpinning] = useState(false);
-  const [balanceAnimation, setBalanceAnimation] =
-    useState<BalanceAnimation | null>(null);
-  const { phase, startSpin, finishSpin } = useSlotsStore();
+  const balanceCents = useSlotsStore((state) => state.balanceCents);
+  const phase = useSlotsStore((state) => state.phase);
+  const finalSymbols = useSlotsStore((state) => state.finalSymbols);
+  const isReelsSpinning = useSlotsStore((state) => state.isReelsSpinning);
+  const result = useSlotsStore((state) => state.result);
+  const isResultVisible = useSlotsStore((state) => state.isResultVisible);
+  const roundId = useSlotsStore((state) => state.roundId);
+  const stopReels = useSlotsStore((state) => state.stopReels);
+  const settleRound = useSlotsStore((state) => state.settleRound);
+  const finishRound = useSlotsStore((state) => state.finishRound);
+  const clearResult = useSlotsStore((state) => state.clearResult);
   const isSpinning = phase === "spinning";
+  const [displayBalanceCents, setDisplayBalanceCents] =
+    useState(balanceCents);
+  const displayedBalanceRef = useRef(balanceCents);
 
-  function setupSpinRoundTimers() {
-    if (!isSpinning || !round) {
+  function setupRoundTimers() {
+    if (!isSpinning || roundId === 0) {
       return;
     }
 
-    const currentRound = round;
+    const activeRoundId = roundId;
+    const resultTimer = window.setTimeout(() => {
+      stopReels(activeRoundId);
+      settleRound(activeRoundId);
+    }, ROUND_SPIN_DURATION);
+    const finishTimer = window.setTimeout(() => {
+      finishRound(activeRoundId);
+    }, ROUND_SPIN_DURATION + RESULT_DISPLAY_DURATION);
 
-    function showRoundResult() {
-      setIsReelsSpinning(false);
-      const outcome = getSlotOutcome(currentRound.symbols);
-
-      if (outcome) {
-        const payoutCents = Math.round(
-          currentRound.betCents * outcome.multiplier,
-        );
-        setSpinResult({ type: "win", amountCents: payoutCents });
-        setBalanceAnimation({
-          fromCents: currentRound.balanceAfterBetCents,
-          toCents: currentRound.balanceAfterBetCents + payoutCents,
-        });
-      } else {
-        setSpinResult({ type: "lose", amountCents: currentRound.betCents });
-      }
-      setIsSpinResultVisible(true);
-    }
-
-    function finishCurrentRound() {
-      setIsSpinResultVisible(false);
-      finishSpin();
-    }
-
-    const resultTimer = window.setTimeout(showRoundResult, ROUND_SPIN_DURATION);
-    const finishTimer = window.setTimeout(
-      finishCurrentRound,
-      ROUND_SPIN_DURATION + RESULT_DISPLAY_DURATION,
-    );
-
-    function clearSpinTimers() {
+    return () => {
       window.clearTimeout(resultTimer);
       window.clearTimeout(finishTimer);
-    }
-
-    return clearSpinTimers;
+    };
   }
 
-  useEffect(setupSpinRoundTimers, [finishSpin, isSpinning, round]);
+  useEffect(setupRoundTimers, [
+    finishRound,
+    isSpinning,
+    roundId,
+    settleRound,
+    stopReels,
+  ]);
 
   function setupResultExitTimer() {
-    if (isSpinning || isSpinResultVisible || !spinResult) {
+    if (isSpinning || isResultVisible || !result) {
       return;
     }
 
-    function hideRoundResult() {
-      setSpinResult(null);
-    }
+    const resultRoundId = roundId;
+    const resultExitTimer = window.setTimeout(() => {
+      clearResult(resultRoundId);
+    }, RESULT_EXIT_DURATION);
 
-    const resultExitTimer = window.setTimeout(hideRoundResult, RESULT_EXIT_DURATION);
-
-    function clearResultExitTimer() {
+    return () => {
       window.clearTimeout(resultExitTimer);
-    }
-
-    return clearResultExitTimer;
+    };
   }
 
   useEffect(setupResultExitTimer, [
-    isSpinResultVisible,
+    clearResult,
+    isResultVisible,
     isSpinning,
-    spinResult,
+    result,
+    roundId,
   ]);
 
   function setupBalanceAnimation() {
-    if (!balanceAnimation) {
+    const fromCents = displayedBalanceRef.current;
+    if (fromCents === balanceCents) {
       return;
     }
 
-    const animation = balanceAnimation;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     const startedAt = performance.now();
     let animationFrame = 0;
 
     function animateBalance(timestamp: number) {
-      const progress = Math.min(
-        (timestamp - startedAt) / BALANCE_ANIMATION_DURATION,
-        1,
-      );
+      const progress = reduceMotion
+        ? 1
+        : Math.min(
+            (timestamp - startedAt) / BALANCE_ANIMATION_DURATION,
+            1,
+          );
       const easedProgress = 1 - (1 - progress) ** 3;
       const nextBalance =
-        animation.fromCents +
-        (animation.toCents - animation.fromCents) * easedProgress;
+        fromCents + (balanceCents - fromCents) * easedProgress;
 
-      setBalanceCents(Math.round(nextBalance));
+      displayedBalanceRef.current = nextBalance;
+      setDisplayBalanceCents(Math.round(nextBalance));
 
       if (progress < 1) {
         animationFrame = window.requestAnimationFrame(animateBalance);
-      } else {
-        setBalanceAnimation(null);
       }
     }
 
     animationFrame = window.requestAnimationFrame(animateBalance);
 
-    function cancelBalanceAnimation() {
+    return () => {
       window.cancelAnimationFrame(animationFrame);
-    }
-
-    return cancelBalanceAnimation;
+    };
   }
 
-  useEffect(setupBalanceAnimation, [balanceAnimation]);
-
-  function handleSpin() {
-    if (phase !== "idle" || balanceAnimation) {
-      return;
-    }
-
-    const normalizedBet = bet.trim();
-
-    if (!/^\d+(?:\.\d{0,2})?$/.test(normalizedBet)) {
-      return;
-    }
-
-    const betCents = Math.round(Number(normalizedBet) * 100);
-    const maxBetCents = Math.min(MAX_BET_CENTS, balanceCents);
-
-    if (betCents < 100 || betCents > maxBetCents) {
-      return;
-    }
-
-    const symbols = Array.from({ length: 4 }, drawSymbolId);
-    const balanceAfterBetCents = balanceCents - betCents;
-    setIsSpinResultVisible(false);
-    setIsReelsSpinning(true);
-    setBalanceAnimation({
-      fromCents: balanceCents,
-      toCents: balanceAfterBetCents,
-    });
-    setRound({ betCents, balanceAfterBetCents, symbols });
-    startSpin();
-  }
-
-  const displayedSymbols = round?.symbols ?? initialSymbols;
-  const isPayoutAnimating = balanceAnimation !== null;
+  useEffect(setupBalanceAnimation, [balanceCents]);
 
   return (
     <main className="game-shell">
       <section className="game-stage" aria-label="Tokyo Slots">
         <TokyoScene />
+        <SoundController />
         <WinBackdrop
-          result={spinResult?.type ?? null}
-          isVisible={isSpinResultVisible}
+          result={result?.type ?? null}
+          isVisible={isResultVisible}
         />
         <div className="game-canvas">
           <GameBrand />
           <SlotMachine
             isSpinning={isReelsSpinning}
-            symbols={displayedSymbols}
+            symbols={finalSymbols}
           />
-          <BidControl
-            balance={balanceCents / 100}
-            value={bet}
-            onValueChange={setBet}
-          />
-          <SpinButton
-            isSpinning={isSpinning}
-            isDisabled={isPayoutAnimating}
-            onSpin={handleSpin}
-          />
+          <BidControl />
+          <SpinButton />
         </div>
         <div className="win-popup-anchor">
           <WinPopup
-            result={spinResult?.type ?? null}
-            isVisible={isSpinResultVisible}
-            payout={formatPayout(spinResult?.amountCents ?? 0)}
+            result={result?.type ?? null}
+            isVisible={isResultVisible}
+            payout={formatPayout(result?.amountCents ?? 0)}
           />
         </div>
         <div className="balance-anchor">
-          <BalanceDisplay value={formatBalance(balanceCents)} />
+          <BalanceDisplay value={formatBalance(displayBalanceCents)} />
         </div>
       </section>
     </main>
   );
-}
-
-function drawSymbolId() {
-  return drawWeightedSymbol().id;
 }
 
 function formatBalance(amountCents: number) {

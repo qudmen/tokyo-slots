@@ -9,6 +9,15 @@
   pointer-events: auto;
 }
 
+.bid-input__accessible-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
 .bid-input__surface {
   position: absolute;
   inset: 0;
@@ -56,10 +65,7 @@
   pointer-events: auto;
 }
 
-.bid-input__amount:focus {
-  outline: none;
+.bid-input__amount:focus-visible {
+  outline-offset: -5px;
 }
-
-
-
 

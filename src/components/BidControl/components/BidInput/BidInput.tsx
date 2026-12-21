@@ -44,7 +44,8 @@ export function BidInput({ value, error, onChange }: BidInputProps) {
   }
 
   return (
-    <label id="bid-input" className="bid-input" aria-label="Bet amount">
+    <label className="bid-input">
+      <span className="bid-input__accessible-label">Bet amount</span>
       <img
         className="bid-input__surface"
         src="/artwork/bid-control.svg"
@@ -64,7 +65,6 @@ export function BidInput({ value, error, onChange }: BidInputProps) {
         inputMode="decimal"
         value={value}
         onChange={handleChange}
-        aria-label="Bet amount"
         aria-invalid={Boolean(error)}
         aria-describedby={error ? "bid-control-error" : undefined}
         autoComplete="off"
